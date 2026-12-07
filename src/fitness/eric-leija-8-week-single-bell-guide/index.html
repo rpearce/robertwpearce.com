@@ -540,7 +540,7 @@ table {
       <h3>Picking your bells</h3>
       <p>Choose each so the last few reps of a set are hard but your form holds, and go lighter when unsure. Overhead work takes the least weight, rows and cleans more, and two-hand deadlifts the most. Beginner guides suggest a first bell of about 8–12&nbsp;kg for women and 12–16&nbsp;kg for men: make that your medium, with a lighter one for overhead work and a heavier one for deadlifts. The colors follow the competition kettlebell code for a common 12, 16 and 24&nbsp;kg set: blue, yellow and green.</p>
       <h3>Set up before each circuit</h3>
-      <p>There's only about 10 seconds between moves, so put both bells you need within reach before the circuit starts.</p>
+      <p>The timer leaves about 10 seconds between moves, even where the PDF runs them back to back, so put both bells you need within reach before the circuit starts.</p>
       <h3>No room to jump?</h3>
       <ul>
         <li>Explosive deadlift or hinge jump → two-hand swing</li>
@@ -1120,7 +1120,9 @@ table {
 
   // workout timer: walks the open workout step by step, highlights the move you're on,
   // beeps the last 3 s of every interval and, in voice mode, says what's next
-  const READY = 15, REPS = 40; // s: lead-in before each block; estimate for an untimed rep set
+  // s: lead-in before each block; estimate for an untimed rep set; time to set the bell down and
+  // get into position wherever the PDF runs two moves back to back
+  const READY = 15, REPS = 40, SWITCH = 10;
   const secsOf = d => { const x = /^(\d+) (s|min)/.exec(d || ""); return x ? +x[1] * (x[2] === "min" ? 60 : 1) : null; };
   function buildSteps(w) {
     const out = [];
@@ -1129,6 +1131,7 @@ table {
       const at = (round, x) => Object.assign({ bi, round, rounds, secs: 0, half: 0 }, x);
       out.push(at(1, { kind: "ready", secs: READY }));
       for (let r = 1; r <= rounds; r++) bl.moves.forEach((mv, mi) => {
+        if (!/^(rest|ready)$/.test(out[out.length - 1].kind)) out.push(at(r, { kind: "rest", secs: SWITCH }));
         const s = secsOf(mv.d), two = /each (side|leg)/.test(mv.d);
         out.push(at(r, { kind: s == null ? "reps" : mv.a ? "easy" : "work", secs: s == null ? 0 : two ? 2 * s : s, half: two ? s : 0, mv, k: bi + "." + mi }));
         const last = mi === bl.moves.length - 1, nr = last ? r + 1 : r;
