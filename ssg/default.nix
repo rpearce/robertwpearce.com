@@ -1,6 +1,8 @@
 { mkDerivation
 , base
+, bytestring
 , containers
+, directory
 , filepath
 , hakyll
 , lib
@@ -20,7 +22,9 @@ mkDerivation {
   isExecutable = true;
   executableHaskellDepends = [
     base
+    bytestring
     containers
+    directory
     filepath
     hakyll
     pandoc
