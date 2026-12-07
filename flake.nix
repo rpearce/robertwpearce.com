@@ -26,6 +26,10 @@
         # NOTE: we deliberately avoid `haskell.lib.justStaticExecutables` here.
         # On aarch64-darwin the resulting binary still references GHC, which
         # trips that helper's disallowed-references check and fails the build.
+        #
+        # ./ssg/default.nix is generated from ./ssg/ssg.cabal; after changing
+        # the cabal file's dependencies, regenerate it from the dev shell:
+        #   (cd ssg && cabal2nix . > default.nix) && nix fmt
         ssg = pkgs.haskellPackages.callPackage ./ssg { };
         hakyll-site = ssg;
 
@@ -78,7 +82,7 @@
         devShells.default = pkgs.haskellPackages.shellFor {
           packages = _: [ ssg ];
           withHoogle = false;
-          nativeBuildInputs = [ hakyll-site pkgs.chroma ] ++ (with pkgs.haskellPackages; [
+          nativeBuildInputs = [ hakyll-site pkgs.chroma pkgs.cabal2nix ] ++ (with pkgs.haskellPackages; [
             cabal-install
             haskell-language-server
             hlint
